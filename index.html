@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زیست‌کارآگاه | پرونده ساختار دستگاه عصبی</title>
+<style>
+:root{--bg:#071b19;--panel:#102b28;--panel2:#173835;--mint:#7ce0b1;--text:#e9f4ef;--muted:#a9c5ba;--red:#ff8f87;--gold:#e8c879}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#173b35 0,transparent 35%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.9;padding:18px}
+main{max-width:760px;margin:auto}.top{border:1px solid #315b51;border-radius:22px;padding:24px;background:linear-gradient(140deg,#163d36,#0c2421);box-shadow:0 20px 50px #0005}
+.tag{color:var(--mint);font-size:.85rem;letter-spacing:1px}.title{font-size:2rem;margin:5px 0}.desc{color:var(--muted)}
+.card{background:var(--panel);border:1px solid #2d5149;border-radius:22px;padding:22px;margin-top:18px}.bar{height:8px;background:#24453e;border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;background:var(--mint);width:0;transition:.3s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}.statement{font-size:1.25rem;font-weight:bold;margin:22px 0}
+button{border:0;border-radius:13px;padding:13px 15px;font-family:inherit;font-weight:bold;font-size:1rem;cursor:pointer;background:var(--panel2);color:var(--text);transition:.15s}
+button:hover{filter:brightness(1.15);transform:translateY(-1px)}.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.yes{background:#236448}.no{background:#753d3b}.submit{background:var(--mint);color:#08221b;width:100%;margin-top:12px}.explain{border-radius:16px;background:#193b35;padding:15px;margin-top:14px}.correct{color:var(--mint)}.wrong{color:var(--red)}.small{font-size:.85rem;color:var(--muted)}.hidden{display:none}.start{text-align:center}.score{font-size:2.4rem;color:var(--mint);font-weight:bold}.foot{color:var(--muted);font-size:.85rem;text-align:center;margin:20px}
+@media(max-width:500px){body{padding:10px}.title{font-size:1.6rem}.card{padding:17px}.statement{font-size:1.1rem}}
+</style></head>
+<body><main>
+<section class="top start">
+<div class="tag">BIO DETECTIVE · CASE 01</div><h1 class="title">زیست‌کارآگاه</h1>
+<h3>پرونده ساختار دستگاه عصبی</h3>
+<p class="desc">هر گزاره را با دقت بررسی کن. فقط تشخیص درست/غلط کافی نیست؛ تحلیل هر شاهد را هم بخوان. پرسش‌ها مفهومی و ترکیبی‌اند.</p>
+<button class="submit" onclick="start()">باز کردن پرونده</button>
+</section>
+<section class="card hidden" id="quiz">
+<div class="meta"><span id="num"></span><span id="score"></span></div><div class="bar"><div class="fill" id="fill"></div></div>
+<div class="tag" id="category"></div><div class="statement" id="q"></div>
+<div class="answers" id="buttons"><button class="yes" onclick="answer(true)">گزاره صحیح است</button><button class="no" onclick="answer(false)">گزاره غلط است</button></div>
+<div class="explain hidden" id="explain"></div><button class="submit hidden" id="next" onclick="next()">شاهد بعدی</button>
+</section>
+<section class="card hidden start" id="result"><h2>پرونده به پایان رسید</h2><div class="score" id="finalscore"></div><p id="feedback"></p><button class="submit" onclick="restart()">دوباره بررسی کن</button><button style="margin-top:10px" onclick="share()">اشتراک‌گذاری / کپی نشانی</button></section>
+<p class="foot">مبنای محتوایی: گفتار ۲ فصل اول زیست‌شناسی یازدهم · ساختار دستگاه عصبی<br>نسخه تمرینی آموزشی</p>
+</main>
+<script>
+const data=[
+{c:"ساختار و حفاظت",q:"در برش عرضی نخاع، ماده خاکستری در بخش مرکزی و ماده سفید در پیرامون آن قرار دارد؛ در مغز، آرایش این دو ماده در قشر و بخش‌های زیرین، دقیقاً همان الگوی نخاع است.",a:false,e:"در نخاع ماده خاکستری در بخش مرکزی و ماده سفید در پیرامون آن است. در مغز، ماده خاکستری در قشر و نیز در برخی بخش‌های درونی وجود دارد؛ بنابراین تعمیم «دقیقاً همان الگو» نادرست است.",src:"ص ۹–۱۰"},
+{c:"حفاظت و سد خونی‌ـ‌مغزی",q:"وجود مویرگ‌های با اتصالات محکم در مغز به معنی آن است که هر ماده محلول در خون، بدون محدودیت از مویرگ به بافت عصبی می‌رسد.",a:false,e:"اتصالات محکم یاخته‌های پوششی مویرگ‌ها به محدودیت عبور مواد کمک می‌کند؛ سد خونی‌ـ‌مغزی گزینشی است و عبور همه مواد را آزاد نمی‌گذارد.",src:"ص ۹–۱۰"},
+{c:"حفاظت و سد خونی‌ـ‌مغزی",q:"مایع مغزی‌ـ‌نخاعی، فضای میان پرده‌های مننژ را پر می‌کند و نقش ضربه‌گیر دارد؛ پس حفاظت دستگاه عصبی مرکزی فقط به استخوان‌ها وابسته نیست.",a:true,e:"کتاب علاوه بر جمجمه و ستون مهره، پرده‌های مننژ و مایع مغزی‌ـ‌نخاعی را نیز در حفاظت دستگاه عصبی مرکزی مطرح می‌کند.",src:"ص ۹"},
+{c:"مغز",q:"اگر ناحیه‌ای از قشر مخ در پردازش پیام‌های حسی نقش داشته باشد، می‌توان نتیجه گرفت که آن ناحیه پیام را الزاماً از یک گیرنده حسی منفرد دریافت می‌کند.",a:false,e:"نقش حسی یک ناحیه به معنای اتصال اختصاصی و مستقیم به یک گیرنده منفرد نیست؛ گزاره چنین نتیجه‌گیری قطعی و ساده‌ای را پشتیبانی نمی‌کند.",src:"ص ۱۰"},
+{c:"مغز",q:"قشر مخ و بخش‌هایی از ماده خاکستری درون مغز، از نظر قرارگیری، یکسان نیستند؛ بنابراین گفتن اینکه ماده خاکستری فقط در سطح مغز وجود دارد نادرست است.",a:true,e:"ماده خاکستری علاوه بر قشر، در بخش‌هایی از درون مغز نیز وجود دارد.",src:"ص ۱۰"},
+{c:"مغز",q:"در صورت آسیب به مخچه، ممکن است هماهنگی حرکات و حفظ تعادل دچار اختلال شود؛ اما این به معنای آن نیست که مخچه آغازگر همه حرکات ارادی است.",a:true,e:"مخچه در هماهنگی حرکات و تنظیم وضعیت بدن و تعادل نقش دارد؛ آغاز همه حرکات ارادی را نمی‌توان به آن نسبت داد.",src:"ص ۱۱"},
+{c:"ساقه مغز",q:"تنظیم تنفس و برخی انعکاس‌های مهم مانند بلع، سرفه و عطسه در ارتباط با بصل‌النخاع مطرح‌اند؛ پس آسیب این بخش می‌تواند عملکردهای حیاتی را تحت تأثیر قرار دهد.",a:true,e:"کتاب نقش بصل‌النخاع را در تنظیم تنفس و انعکاس‌های یادشده بیان می‌کند.",src:"ص ۱۱"},
+{c:"ساقه مغز",q:"با توجه به نقش بصل‌النخاع در انعکاس‌ها، هر انعکاس بدن، بدون استثنا، مرکز خود را در بصل‌النخاع دارد.",a:false,e:"از نقش بصل‌النخاع در برخی انعکاس‌ها نمی‌توان نتیجه گرفت که همه انعکاس‌ها مرکزشان در آن است.",src:"ص ۱۱"},
+{c:"نخاع",q:"در نخاع، ماده خاکستری مرکزی است؛ با این حال، پیام‌های عصبی در رشته‌های موجود در ماده سفید نیز جابه‌جا می‌شوند.",a:true,e:"ماده سفید از رشته‌های میلین‌دار تشکیل شده و در انتقال پیام‌ها نقش دارد؛ ماده خاکستری محل جسم یاخته‌ها و رشته‌های بدون میلین است.",src:"ص ۹، ۱۵"},
+{c:"نخاع و عصب",q:"در عصب نخاعی، ریشه پشتی حسی و ریشه شکمی حرکتی است؛ بنابراین خود عصب نخاعی پس از اتصال ریشه‌ها فقط پیام حسی انتقال می‌دهد.",a:false,e:"با اتصال ریشه‌های حسی و حرکتی، عصب نخاعی دارای رشته‌های حسی و حرکتی است؛ پس عملکرد آن صرفاً حسی نیست.",src:"ص ۱۵"},
+{c:"نخاع و عصب",q:"اگر رشته‌ای در ریشه پشتی عصب نخاعی قرار داشته باشد، در انتقال اطلاعات حسی به نخاع نقش دارد؛ جهت پیام در آن را نباید با جهت پیام در ریشه شکمی یکسان دانست.",a:true,e:"ریشه پشتی حسی و ریشه شکمی حرکتی است؛ جهت انتقال پیام در این دو متفاوت است.",src:"ص ۱۵"},
+{c:"دستگاه عصبی محیطی",q:"وجود ۱۲ جفت عصب مغزی و ۳۱ جفت عصب نخاعی، به این معناست که دستگاه عصبی محیطی تنها از ۴۳ عصب منفرد تشکیل شده است.",a:false,e:"این تعداد به جفت‌ها اشاره دارد: ۱۲ جفت و ۳۱ جفت، نه ۴۳ عصب منفرد.",src:"ص ۱۶"},
+{c:"دستگاه عصبی محیطی",q:"بخش حرکتی دستگاه عصبی محیطی، پیام را به اندام‌های اجراکننده می‌رساند و شامل بخش پیکری و خودمختار است.",a:true,e:"تقسیم‌بندی بخش حرکتی به پیکری و خودمختار در متن کتاب آمده است.",src:"ص ۱۶"},
+{c:"بخش پیکری",q:"ارادی بودن برخی فعالیت‌های ماهیچه‌های اسکلتی، به معنی آن است که بخش پیکری در هیچ فعالیت غیرارادی یا انعکاسی دخالت ندارد.",a:false,e:"کتاب بیان می‌کند فعالیت ماهیچه‌های اسکلتی می‌تواند ارادی، غیرارادی و انعکاسی باشد؛ این بخش را نباید صرفاً ارادی تصور کرد.",src:"ص ۱۶"},
+{c:"بخش خودمختار",q:"بخش خودمختار دستگاه عصبی محیطی فعالیت ماهیچه قلب، ماهیچه‌های صاف و غده‌ها را تنظیم می‌کند؛ این فعالیت‌ها لزوماً تحت کنترل آگاهانه فرد نیستند.",a:true,e:"این توصیف با نقش بخش خودمختار در کتاب سازگار است.",src:"ص ۱۷"},
+{c:"بخش خودمختار",q:"در شرایط هیجان، فعالیت بخش آسیمیک معمولاً با افزایش ضربان قلب، فشار خون و تعداد تنفس همراه است؛ پس این بخش همیشه فقط هنگام ورزش فعال می‌شود.",a:false,e:"بخش آسیمیک در وضعیت‌های هیجان و آماده‌سازی بدن نقش دارد، اما محدود به ورزش نیست.",src:"ص ۱۷"},
+{c:"مقایسه جانوران",q:"در هیدر، شبکه عصبی پراکنده است؛ در پلاناریا، گره‌های عصبی سر و طناب‌های عصبی متصل، سازمان‌یافتگی بیشتری نسبت به شبکه عصبی هیدر نشان می‌دهند.",a:true,e:"کتاب ساختار شبکه عصبی هیدر و ساختار نردبان‌مانند دستگاه عصبی پلاناریا را مقایسه می‌کند.",src:"ص ۱۸"},
+{c:"مقایسه جانوران",q:"در پلاناریا، طناب‌های عصبی طولی و رشته‌های اتصال‌دهنده آن‌ها، بخش محیطی دستگاه عصبی را تشکیل می‌دهند؛ رشته‌های جانبی متصل به ساختار مرکزی، بخش مرکزی هستند.",a:false,e:"طناب‌های عصبی متصل به مغز، ساختار مرکزی را تشکیل می‌دهند؛ رشته‌های جانبی متصل به آن بخش محیطی‌اند.",src:"ص ۱۸"},
+{c:"مقایسه جانوران",q:"در حشرات، مغز از چند گره عصبی به هم جوش‌خورده تشکیل شده و طناب عصبی شکمی در طول بدن امتداد دارد.",a:true,e:"این توصیف از ساختار دستگاه عصبی حشرات در متن گفتار آمده است.",src:"ص ۱۸"},
+{c:"جمع‌بندی مفهومی",q:"اگر گزاره‌ای درباره نقش یک بخش عصبی درست باشد، می‌توان از آن بدون اطلاعات بیشتر، محل دقیق همه جسم یاخته‌ها و رشته‌های عصبی مرتبط با آن بخش را تعیین کرد.",a:false,e:"نقش عملکردی به‌تنهایی برای استنتاج همه جزئیات ساختاری و مکانی کافی نیست؛ باید اطلاعات صریح کتاب و شکل‌ها را در نظر گرفت.",src:"جمع‌بندی گفتار"}
+];
+let i=0,score=0,answered=false;
+function start(){document.querySelector('.top').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render()}
+function render(){answered=false;document.getElementById('num').textContent=`شاهد ${i+1} از ${data.length}`;document.getElementById('score').textContent=`امتیاز: ${score}`;document.getElementById('fill').style.width=((i+1)/data.length*100)+'%';document.getElementById('category').textContent=data[i].c;document.getElementById('q').textContent=data[i].q;document.getElementById('buttons').classList.remove('hidden');document.getElementById('explain').classList.add('hidden');document.getElementById('next').classList.add('hidden')}
+function answer(v){if(answered)return;answered=true;const ok=v===data[i].a;if(ok)score++;document.getElementById('buttons').classList.add('hidden');let box=document.getElementById('explain');box.classList.remove('hidden');box.innerHTML=`<strong class="${ok?'correct':'wrong'}">${ok?'تشخیص درست!':'تشخیص نادرست'}</strong><p>${data[i].e}</p><p class="small">مأخذ پیشنهادی: ${data[i].src}</p>`;document.getElementById('score').textContent=`امتیاز: ${score}`;let n=document.getElementById('next');n.textContent=i===data.length-1?'ثبت نتیجه نهایی':'شاهد بعدی';n.classList.remove('hidden')}
+function next(){if(i<data.length-1){i++;render()}else{document.getElementById('quiz').classList.add('hidden');document.getElementById('result').classList.remove('hidden');document.getElementById('finalscore').textContent=`${score} / ${data.length}`;document.getElementById('feedback').textContent=score>=17?'تحلیل‌گر دقیق! بیشتر دام‌های مفهومی را تشخیص دادی.':score>=12?'خوب پیش رفتی؛ توضیح شاهدهای غلط را دوباره مرور کن.':'پرونده نیاز به بررسی دوباره دارد؛ تحلیل هر شاهد را با کتاب تطبیق بده.'}}
+function restart(){i=0;score=0;document.getElementById('result').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');render()}
+function share(){if(navigator.share){navigator.share({title:document.title,text:'پرونده زیست‌کارآگاه: ساختار دستگاه عصبی'})}else{alert('برای اشتراک‌گذاری لینک سایت، ابتدا این فایل را در یک سرویس میزبانی وب قرار بده.')}} 
+</script></body></html>
